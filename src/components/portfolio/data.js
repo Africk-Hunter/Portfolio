@@ -2,13 +2,14 @@
 // Entries with `sample: true` are placeholders; swap them for real work and every mockup updates.
 import cos from '../../images/opt/cos.webp';
 import intraShot from '../../images/opt/intraconnected.webp';
-import lunaShot from '../../images/opt/luna.webp';
+import sixShot from '../../images/opt/sixontin-desktop.webp'; // 720px WebP of src/images/placeholders/sixontin.com_(Desktop).png
 import stockShot from '../../images/opt/stockz.webp';
 import intraTile from '../../images/intraconnected.svg';
 import debutTile from '../../images/whoseDebut.svg';
 import blmTile from '../../images/BiggestLittleMedia.svg';
-import lunaTile from '../../images/lunalashlogo.svg';
-import bfosTile from '../../images/opt/buildflowos.webp';
+import sixTile from '../../images/opt/sixontin.webp'; // 720px WebP of the site's og-image-plan.png
+import llTile from '../../images/opt/luckylife.webp';
+import llShot from '../../images/opt/luckylife-desktop.webp'; // 720px WebP of public/luckylifetherapy.com_(Desktop).png
 import stockTile from '../../images/opt/stockz-tile.webp';
 import portraitImg from '../../images/opt/portrait.webp';
 import partyImg from '../../images/opt/candid.webp'; // resized WebP of hunter-candid.jpg (see src/images/opt)
@@ -63,20 +64,20 @@ export const work = [
     links: [],
   },
   {
-    id: 'buildflowos', title: 'BuildFlowOS', kind: 'Website', kinds: ['build'],
-    image: bfosTile, tile: bfosTile,
-    blurb: 'Marketing site for BuildFlowOS, construction planning software that connects quantities, crews, labor hours, schedule and cost in one model.',
-    long: 'I designed and built the company’s website, including a technology efficiency scorecard and a booking flow. The planning software itself is theirs.',
-    role: 'Website design & build', stack: ['React', 'TypeScript'],
-    links: [['Visit', 'https://buildflowos.com']],
+    id: 'luckylife', title: 'Lucky Life Therapy', kind: 'Website', kinds: ['build', 'draw'],
+    image: llShot, tile: llTile,
+    blurb: 'Website for Lucky Life Therapy, Patricia Greenfield’s perinatal, couples and family therapy practice in Henderson, NV.',
+    long: 'Warm, plain-spoken and easy to look around: services, fees and a way to reach out are all one tap away, with a private contact form instead of a sales funnel. I designed and built it, from the illustrated scenery to the vector logo.',
+    role: 'Design, build', stack: ['React', 'Vite', 'Sass'],
+    links: [['Visit', 'https://luckylifetherapy.com']],
   },
   {
-    id: 'luna', title: 'Luna Lash & Beauty Co', kind: 'Website', kinds: ['build'],
-    image: lunaShot, tile: lunaTile,
-    blurb: 'A soft, elegant site for a lash and beauty studio, designed to highlight services and connect with clients effortlessly.',
-    long: 'Designed around the studio’s own photography, with booking one tap away on every page.',
-    role: 'Design, build', stack: ['Gatsby', 'Sass', 'TypeScript'],
-    links: [['Visit', 'https://lunalashandbeautyco.com/'], ['GitHub', 'https://github.com/Africk-Hunter/luna-lash-beauty-site']],
+    id: 'sixontin', title: 'Six on Tin', kind: 'Website', kinds: ['build'],
+    image: sixShot, tile: sixTile,
+    blurb: 'A sales site for a small-home community in Henderson, NV.',
+    long: 'One page that sells six small homes: watercolor renderings, a drawn site plan, a 3D tour, and an inquiry form for each unit.',
+    role: 'Design, build', stack: ['React', 'Vite'],
+    links: [['Visit', 'https://sixontin.com']],
   },
   {
     id: 'blm', title: 'Biggest Little Media', kind: 'Website', kinds: ['build'],

@@ -1,13 +1,14 @@
 import React from 'react';
 import { work } from './data';
 import blmLogo from '../../images/blm-logo.svg';
-import bfosLogo from '../../images/buildflowos-logo.svg';
+import llLogo from '../../images/luckylife-logo.svg';
+import sixLogo from '../../images/sixontin-logo.svg';
 import intraShot from '../../images/opt/intraconnected.webp';
 import '../../styles/portfolio/projects.scss';
 
 // Each card wears the look of the site it represents (colors, type and button style come from that site's own
 // stylesheet; see projects.scss). Copy comes from data.js, so this stays in step with the rest of the portfolio.
-const order = ['intraconnected', 'blm', 'whosedebut', 'buildflowos', 'stockz', 'luna'];
+const order = ['intraconnected', 'blm', 'whosedebut', 'luckylife', 'sixontin', 'stockz'];
 const byId = (id) => work.find((w) => w.id === id);
 const stackOf = (w) => w.stack.filter((s) => s !== 'Claude');
 const num = (i) => `No. ${String(i + 1).padStart(2, '0')}`;
@@ -75,13 +76,13 @@ const Debut = ({ w, i }) => (
   </article>
 );
 
-const Luna = ({ w, i }) => (
-  <article className="pj pj-luna">
-    <div className="pj-leaf" aria-hidden="true" />
-    <div className="pj-pebble" aria-hidden="true" />
-    <svg className="pj-swirl" viewBox="0 0 92 52" aria-hidden="true"><path d="M2 46C24 50 58 40 78 22 92 9 86 0 72 4 56 9 40 26 30 38" fill="none" stroke="#F8F8FF" strokeWidth="1.4" strokeLinecap="round" /></svg>
-    <p className="pj-tag">{num(i)} &middot; Client work</p>
-    <h3>{w.title}</h3>
+// Six on Tin wears its own site's look: dotted paper, ink rules, Young Serif with a small italic "on" and a lime
+// highlighter under "Tin.", DM Mono labels, Public Sans text, and the square ochre button with its offset wash shadow.
+const SixOnTin = ({ w, i }) => (
+  <article className="pj pj-six">
+    <img className="pj-logo" src={sixLogo} width="256" height="256" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+    <p className="pj-tag">{num(i)} &middot; Henderson, NV</p>
+    <h3 aria-label={w.title}>Six <em>on</em> <span>Tin.</span></h3>
     <p>{w.blurb}</p>
     <Meta w={w} />
     <Links w={w} arrow={<span className="pj-arr"> &rarr;</span>} />
@@ -103,18 +104,20 @@ const Stock = ({ w, i }) => (
   </article>
 );
 
-// BuildFlowOS wears its own site's look: deep navy, blue rules, one orange accent, Barlow caps.
-const Bfos = ({ w, i }) => (
-  <article className="pj pj-bfos">
+// Lucky Life Therapy wears its own site's look: warm cream daylight, a sun in the corner, deep-green ink,
+// a leaf-green rule, Newsreader + Figtree, and the one pink pill button.
+const Lucky = ({ w, i }) => (
+  <article className="pj pj-ll">
     <p className="pj-tag">{num(i)} &middot; Client website</p>
-    <h3><img className="pj-wordmark" src={bfosLogo} width="1206" height="225" alt={w.title} loading="lazy" decoding="async" /></h3>
+    <h3><img className="pj-wordmark" src={llLogo} width="1004" height="387" alt={w.title} loading="lazy" decoding="async" /></h3>
+    <p className="pj-dek">Not just <em>surviving</em>.</p>
     <p>{w.blurb}</p>
     <Meta w={w} />
     <Links w={w} arrow={<span className="pj-arr"> &rarr;</span>} />
   </article>
 );
 
-const cards = { intraconnected: Intra, blm: Blm, whosedebut: Debut, luna: Luna, stockz: Stock, buildflowos: Bfos };
+const cards = { intraconnected: Intra, blm: Blm, whosedebut: Debut, sixontin: SixOnTin, stockz: Stock, luckylife: Lucky };
 
 export default function ProjectCards() {
   return (

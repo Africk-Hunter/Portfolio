@@ -8,6 +8,8 @@ import { steps, StepIcon, StepModal } from './IntraSteps';
 import '../../styles/portfolio/zine.scss';
 import blmShot from '../../images/opt/blm.webp';
 import debutShot from '../../images/opt/whosedebut.webp';
+import intraClip from '../../images/opt/intraconnected-loop.webm';
+import blmClip from '../../images/opt/blm-loop.webm';
 
 // Phone layout (matches the 700px block at the end of zine.scss). The page is prerendered, so the first render
 // (server and hydration) is always the desktop one; the effect below corrects it before the intro reveals anything.
@@ -29,7 +31,7 @@ const useMedia = (q) => {
 const smooth = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 // Screenshots for sites whose `image` is a square logo tile.
 // Intrinsic sizes of the preview images, so the browser reserves their space before they load.
-const SHOT_SIZE = { blm: [720, 405], whosedebut: [720, 450], luna: [720, 405], buildflowos: [720, 378], intraconnected: [800, 450] };
+const SHOT_SIZE = { blm: [720, 405], whosedebut: [720, 450], sixontin: [720, 405], luckylife: [720, 405], intraconnected: [800, 450] };
 const shotDims = (id) => { const [width, height] = SHOT_SIZE[id] || [960, 540]; return { width, height }; };
 const phoneShots = { blm: blmShot, whosedebut: debutShot };
 
@@ -43,7 +45,7 @@ const phoneShots = { blm: blmShot, whosedebut: debutShot };
 const FACE = "@font-face{font-family:'Microgramma D Extended';font-weight:700;font-display:swap;src:local('Microgramma D Extended Bold'),local('MicrogrammaDExtended-Bold');}";
 const album = work.find((w) => w.id === 'cos');
 const intra = work.find((w) => w.id === 'intraconnected');
-const siteOrder = ['intraconnected', 'blm', 'whosedebut', 'buildflowos', 'stockz', 'luna'];
+const siteOrder = ['intraconnected', 'blm', 'whosedebut', 'luckylife', 'sixontin', 'stockz'];
 export const sites = work.filter((w) => w.kinds.includes('build'))
   .sort((a, b) => siteOrder.indexOf(a.id) - siteOrder.indexOf(b.id));
 const icIcons = {
@@ -58,34 +60,58 @@ const svc = {
   Bandcamp: <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17.5 8.4 6.5H22l-6.4 11Z" fill="currentColor" /></svg>,
 };
 
-// A live site in an iframe: rendered at desktop width, then scaled down to fit its frame. Falls back to the
-// screenshot when a work has no live URL. Non-interactive so it never traps the page's scroll.
 const liveUrl = (w) => (w.links.find(([l]) => l === 'Visit') || [])[1];
-// On phones a screenshot replaces the iframe: desktop-width pages are heavy and trap touch scrolling.
-// `defer`: show the screenshot first and only start the live site once it has been in view for a moment, so the
-// heavy page load does not compete with the section's reveal animations and the scroll.
-export const Live = ({ w, W = 1280, H = 800, interactive = false, defer = true }) => {
+// Site previews are recorded clips (a scroll down the page and back, made to loop) or screenshots, never live iframes:
+// six desktop-width apps booting inside the page made it lag. Only the Intraconnected spotlight embeds the real site,
+// and only once it is asked for (LiveEmbed).
+const clips = { intraconnected: intraClip, blm: blmClip };
+const shotOf = (w) => phoneShots[w.id] || w.image;
+const isSquare = (w) => !phoneShots[w.id] && w.square;
+
+// A muted looping clip that plays only while on screen, with the screenshot as its poster. preload="none": nothing
+// is downloaded until it first scrolls into view. Reduced-motion visitors just get the poster.
+const Clip = ({ w }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof IntersectionObserver === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    v.muted = true; // React does not reliably set the muted attribute, and autoplay needs it
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }, { threshold: 0.25 });
+    io.observe(v);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <video ref={ref} src={clips[w.id]} poster={shotOf(w)} width={800} height={500} muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true" />
+  );
+};
+
+// A site card's window: its clip if it has one, its screenshot otherwise.
+const Preview = ({ w }) => (clips[w.id]
+  ? <Clip w={w} />
+  : <img src={shotOf(w)} {...shotDims(w.id)} alt={`${w.title} preview`} loading="lazy" decoding="async" />);
+
+// The live site in an iframe, rendered at desktop width and scaled to fit. The screenshot shows first; the site only
+// starts once the section has been in view for a moment and the browser is idle, so its load (a whole app booting)
+// never lands in the middle of the reveal animations. Phones keep the screenshot (a desktop-width page traps touch scrolling).
+export const LiveEmbed = ({ w, W = 1280, H = 720 }) => {
   const box = useRef(null);
   const [scale, setScale] = useState(0.3);
-  const [armed, setArmed] = useState(!defer);
+  const [armed, setArmed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const phone = useMedia(PHONE);
   useEffect(() => {
     const el = box.current;
-    if (!defer || armed || !el || typeof IntersectionObserver === 'undefined') return undefined;
+    if (armed || phone || !el || typeof IntersectionObserver === 'undefined') return undefined;
     let t;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      // Start the live site only once the section's entrance has played and the browser is idle, so its load
-      // (a whole app booting) never lands in the middle of the reveal animations.
       const start = () => setArmed(true);
-      t = setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 1500 }) : start()), interactive ? 1600 : 700);
-    }, interactive ? { threshold: 0.5 } : { rootMargin: '0px 0px 15% 0px', threshold: 0.25 });
+      t = setTimeout(() => (window.requestIdleCallback ? window.requestIdleCallback(start, { timeout: 1500 }) : start()), 1600);
+    }, { threshold: 0.5 });
     io.observe(el);
     return () => { io.disconnect(); clearTimeout(t); };
-  }, [defer, armed, interactive]);
-  const phone = useMedia(PHONE);
-  const shot = phone && (phoneShots[w.id] || (!w.square && w.image));
+  }, [armed, phone]);
   useEffect(() => {
     const el = box.current;
     if (!el) return undefined;
@@ -95,17 +121,15 @@ export const Live = ({ w, W = 1280, H = 800, interactive = false, defer = true }
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     return () => ro.disconnect();
-  }, [W, shot]);
+  }, [W]);
   const url = liveUrl(w);
-  if (!url) return <img src={w.image} {...shotDims(w.id)} alt={`${w.title} preview`} loading="lazy" decoding="async" />;
-  if (shot) return <img src={shot} {...shotDims(w.id)} alt={`${w.title} preview`} loading="lazy" decoding="async" />;
   return (
-    <div className={`tz-live${interactive ? ' tz-live-on' : ''}`} ref={box} style={{ aspectRatio: `${W} / ${H}` }}>
-      {defer && !loaded && <img className="tz-live-ph" {...shotDims(w.id)} src={phoneShots[w.id] || w.image} alt={`${w.title} preview`} loading="lazy" decoding="async" />}
-      {armed && (
-        <iframe src={url} title={`${w.title}, live site`} tabIndex={interactive ? 0 : -1} sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"
+    <div className="tz-live tz-live-on" ref={box} style={{ aspectRatio: `${W} / ${H}` }}>
+      {!loaded && <img className="tz-live-ph" {...shotDims(w.id)} src={shotOf(w)} alt={`${w.title} preview`} loading="lazy" decoding="async" />}
+      {armed && url && !phone && (
+        <iframe src={url} title={`${w.title}, live site`} sandbox="allow-scripts allow-same-origin" referrerPolicy="no-referrer"
           onLoad={() => setLoaded(true)}
-          style={{ width: W, height: H, transform: `scale(${scale})`, opacity: defer && !loaded ? 0 : 1 }} />
+          style={{ width: W, height: H, transform: `scale(${scale})`, opacity: loaded ? 1 : 0 }} />
       )}
     </div>
   );
@@ -184,9 +208,9 @@ export const SitePackets = ({ items }) => (
   <ul className="tz-packets">
     {items.map((s, i) => (
       <li key={s.id} className="tz-seed" style={{ '--tilt': `${[-1.6, 1.2, -.8, 1.8, -1.2, .9][i % 6]}deg` }}>
-        <div className={`tz-seed-win${s.square && !liveUrl(s) ? ' is-square' : ''}`}>{(liveUrl(s) || (s.links[0] || [])[1])
-          ? <a className="tz-seed-link" href={liveUrl(s) || s.links[0][1]} target="_blank" rel="noopener noreferrer" aria-label={`Open ${s.title}`}><Live w={s} /></a>
-          : <Live w={s} />}</div>
+        <div className={`tz-seed-win${isSquare(s) && !clips[s.id] ? ' is-square' : ''}`}>{(liveUrl(s) || (s.links[0] || [])[1])
+          ? <a className="tz-seed-link" href={liveUrl(s) || s.links[0][1]} target="_blank" rel="noopener noreferrer" aria-label={`Open ${s.title}`}><Preview w={s} /></a>
+          : <Preview w={s} />}</div>
         <p className="tz-seed-no">No. {String(i + 1).padStart(2, '0')}</p>
         <h3>{s.title}</h3>
         <p>{s.blurb}</p>
@@ -417,7 +441,7 @@ export default function Zine() {
         <div className="tz-intra-stage">
           <figure className="tz-intra-shot">
             <div className="tz-intra-bar" aria-hidden="true"><i /><i /><i /><span>intraconnected.app</span></div>
-            <Live w={intra} H={720} interactive />
+            <LiveEmbed w={intra} />
           </figure>
         <aside className="tz-intra-side">
           <div className="tz-packet">

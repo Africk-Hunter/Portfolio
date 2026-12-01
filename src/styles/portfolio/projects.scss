@@ -3,10 +3,13 @@
 @font-face{font-family:'Bebas Neue';font-weight:400;font-display:swap;src:url(/fonts/BebasNeue-400.woff2) format('woff2')}
 @font-face{font-family:'Great Vibes';font-weight:400;font-display:swap;src:url(/fonts/GreatVibes-400.woff2) format('woff2')}
 @font-face{font-family:'Do Hyeon';font-weight:400;font-display:swap;src:url(/fonts/DoHyeon-400.woff2) format('woff2')}
-@font-face{font-family:'Cormorant';font-weight:500 700;font-display:swap;src:url(/fonts/Cormorant-var.woff2) format('woff2')}
 @font-face{font-family:'Montserrat';font-weight:400 600;font-display:swap;src:url(/fonts/Montserrat-var.woff2) format('woff2')}
 @font-face{font-family:'Barlow';font-weight:400;font-display:swap;src:url(/fonts/Barlow-400.woff2) format('woff2')}
 @font-face{font-family:'Barlow';font-weight:600;font-display:swap;src:url(/fonts/Barlow-600.woff2) format('woff2')}
+@font-face{font-family:'Young Serif';font-weight:400;font-display:swap;src:url(/fonts/YoungSerif-400.woff2) format('woff2')}
+@font-face{font-family:'Public Sans';font-weight:400 600;font-display:swap;src:url(/fonts/PublicSans-var.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:400;font-display:swap;src:url(/fonts/DMMono-400.woff2) format('woff2')}
+@font-face{font-family:'DM Mono';font-weight:500;font-display:swap;src:url(/fonts/DMMono-500.woff2) format('woff2')}
 
 .pj-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 44px 30px; align-items: stretch; }
 // Every card is pinned up with washi tape, tilted a little; on hover it swings straight.
@@ -83,17 +86,25 @@
   .pj-btn { padding: 0 4px; margin: 0 -4px; color: #3A342E; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; transition: background .15s ease, color .15s ease; &:hover, &:focus-visible { background: #111; color: #FAF5F0; } }
   .pj-alt { color: #3A342E; } }
 
-// Luna Lash & Beauty Co: deep plum, Cormorant serif, white pills, soft lavender and mauve shapes
-.tz-sub .pj-luna { border-radius: 22px; background: #3A2065; color: #F8F8FF; font: 400 15px/1.55 'Montserrat', sans-serif;
-  .pj-tag { font: 500 11px/1.4 'Montserrat', sans-serif; letter-spacing: .18em; text-transform: uppercase; color: #D7C0E4; }
-  h3 { margin: 4px 0 8px; font: 600 clamp(32px, 3.6vw, 40px)/1.05 'Cormorant', serif; color: #F8F8FF; }
+// Six on Tin: from sixontin.com's stylesheet. Paper (#F3EDE0) with a 5px ink dot grid, ink (#23262B), square corners and
+// a 2px ink rule, Young Serif headline with a lime (#A4CC5E) highlighter, DM Mono caps labels, Public Sans text.
+.tz-sub .pj-six { background: radial-gradient(rgba(35, 38, 43, .085) 1px, transparent 1px) 0 0 / 5px 5px, #F3EDE0; color: #23262B;
+  border: 2px solid #23262B; font: 400 16px/1.55 'Public Sans', system-ui, sans-serif;
+  .pj-logo { position: absolute; top: 18px; right: 20px; width: 48px; height: 48px; }
+  .pj-tag { font: 500 11px/1.4 'DM Mono', ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: #3B3E42; }
+  h3 { margin: 10px 0 12px; font: 400 clamp(38px, 4.4vw, 50px)/.95 'Young Serif', Georgia, serif; letter-spacing: -.01em;
+    em { font-size: .5em; font-style: italic; }
+    // The site's highlighter: a lime band behind the bottom third of "Tin."
+    span { position: relative; z-index: 0; display: inline-block;
+      &::before { content: ''; position: absolute; z-index: -1; left: -.04em; right: -.1em; bottom: .02em; height: .34em; background: #A4CC5E; opacity: .92; } } }
   > p:not([class]) { max-width: 88%; }
-  .pj-leaf { position: absolute; z-index: 0; top: -28px; right: -26px; width: 104px; height: 104px; border-radius: 50% 0 50% 50%; background: #AE669E; }
-  .pj-pebble { position: absolute; z-index: 0; right: 34px; bottom: -18px; width: 56px; height: 56px; border-radius: 16px; background: #D7C0E4; }
-  .pj-swirl { position: absolute; z-index: 0; right: 60px; bottom: 12px; width: 120px; height: 68px; }
-  .pj-btn { padding: 5px 18px; border-radius: 99px; background: #F8F8FF; color: #3A2065; font-weight: 500; font-size: 14px; transition: background-color .2s ease, color .2s ease, transform .2s ease;
-    &:hover, &:focus-visible { background: #AE669E; color: #F8F8FF; transform: scale(1.05); } }
-  .pj-alt { color: #D7C0E4; } }
+  .pj-meta { color: #3B3E42; opacity: 1; }
+  // Button copied from sixontin.com (.btn): square ochre block, 2px ink border, a soft offset wash shadow that lifts on hover.
+  .pj-btn { padding: 10px 20px; border: 2px solid #23262B; background: #D6A02A; color: #23262B; font: 600 15px/1 'Public Sans', sans-serif; box-shadow: 4px 3px 0 rgba(35, 38, 43, .16);
+    transition: box-shadow .18s cubic-bezier(.2, .6, .2, 1), transform .18s cubic-bezier(.2, .6, .2, 1);
+    &:hover, &:focus-visible { transform: translate(-1px, -1px); box-shadow: 6px 5px 0 rgba(35, 38, 43, .16); }
+    &:active { transform: translate(2px, 2px); box-shadow: 2px 1px 0 rgba(35, 38, 43, .16); } }
+  .pj-alt { color: #23262B; } }
 
 // Stock Z: forest green, wide-set Michroma caps with a green Z, chamfered gold buttons
 .tz-sub .pj-stockz { --cut: 18px; background: #10241A; color: #DCD3A6; font: 400 16px/1.45 'Barlow', sans-serif;
@@ -107,20 +118,28 @@
     &:hover, &:focus-visible { background: #F5DE82; } &:active { transform: translate(2px, 2px); } }
   .pj-alt { color: #DCD3A6; } }
 
-// BuildFlowOS: from its own stylesheet. Navy ground (#0a111e), blue (#4c9aff) rules, orange (#ff7a1a) accent, Barlow
-.tz-sub .pj-bfos { background: #0a111e; color: #eaf0fa; border: 1px solid #2a3c5c; border-radius: 6px; font: 400 16px/1.5 'Barlow', system-ui, sans-serif;
-  .pj-tag { font: 600 11px/1.4 'Barlow', sans-serif; letter-spacing: .22em; text-transform: uppercase; color: #4c9aff; }
-  h3 { margin: 8px 0 10px; padding-bottom: 8px; width: 100%; border-bottom: 2px solid #1d5fd1; font: 700 clamp(28px, 3.2vw, 38px)/1 'Barlow', sans-serif; letter-spacing: .02em; text-transform: uppercase; color: #fff; }
-  .pj-wordmark { display: block; width: min(100%, 260px); height: auto; margin-bottom: 2px; }
-  // Button copied from buildflowos.com's hero (.bf-btn--accent): orange, chunky bottom edge, lighter orange on hover, sinks when pressed.
-  .pj-btn { padding: 8px 20px; border: 2px solid #c4570a; border-bottom-width: 4px; border-radius: 4px; background: #ff7a1a; color: #0a111e; font: 700 14px/1 'Barlow', sans-serif; letter-spacing: .07em; text-transform: uppercase; transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
-    &:hover, &:focus-visible { background: #ff9140; }
-    &:active { transform: translateY(2px); border-bottom-width: 2px; } }
-  .pj-alt { color: #4c9aff; } }
+// Lucky Life Therapy: from its own design tokens (src/tokens.js there). Cream ground (#FAF3E0), a corner of sun (#F6C445),
+// deep-green ink (#17301F), leaf rule (#237A3B), Newsreader headings, Figtree text, 28px cushion corners, a green-tinted shadow.
+.tz-sub .pj-ll { background: radial-gradient(circle at 100% 0, rgba(246, 196, 69, .38), rgba(246, 196, 69, 0) 46%), #FAF3E0; color: #17301F;
+  border-radius: 28px; box-shadow: 0 10px 24px -12px rgba(23, 48, 31, .28); font: 400 16px/1.55 'Figtree', system-ui, sans-serif;
+  .pj-tag { font: 600 11px/1.4 'Figtree', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #237A3B; }
+  h3 { margin: 10px 0 4px; }
+  .pj-wordmark { display: block; width: min(100%, 210px); height: auto; }
+  // The site's growing underline: a leaf-green rule that extends once under the heading line.
+  .pj-dek { position: relative; margin: 0 0 12px; padding-bottom: 10px; font: 500 clamp(22px, 2.4vw, 26px)/1.15 'Newsreader', Georgia, serif; color: #17301F;
+    em { font-style: italic; color: #237A3B; }
+    &::after { content: ''; position: absolute; left: 0; bottom: 0; width: 64px; height: 3px; border-radius: 3px; background: #237A3B; transform-origin: left; animation: pj-ll-grow .4s cubic-bezier(.2, .7, .2, 1) both; } }
+  .pj-meta { color: #55655A; }
+  // Button copied from luckylifetherapy.com (.opwn-btn): camellia pink pill, ink text, a pink glow and a small lift on hover.
+  .pj-btn { padding: 10px 22px; border-radius: 999px; background: #F3709F; color: #17301F; font: 600 15px/1 'Figtree', sans-serif; box-shadow: 0 10px 24px -12px rgba(23, 48, 31, .28);
+    transition: box-shadow .3s cubic-bezier(.2, .7, .2, 1), transform .3s cubic-bezier(.2, .7, .2, 1);
+    &:hover, &:focus-visible { box-shadow: 0 0 32px rgba(243, 112, 159, .55), 0 10px 24px -12px rgba(23, 48, 31, .28); transform: translateY(-2px); } }
+  .pj-alt { color: #237A3B; } }
+@keyframes pj-ll-grow { from { transform: scaleX(0); } to { transform: none; } }
 
 .tz-sub .pj-go .pj-btn:focus-visible, .tz-sub .pj-alt:focus-visible { outline: 3px solid var(--seaglass); outline-offset: 3px; }
-@media (hover: hover) { .tz-sub .pj-blm .pj-btn:hover .pj-arr, .tz-sub .pj-luna .pj-btn:hover .pj-arr, .tz-sub .pj-bfos .pj-btn:hover .pj-arr { transform: translateX(3px); } }
-@media (prefers-reduced-motion: reduce) { .pj-pin, .pj-pin::before { transition: none !important; } .tz-sub .pj a, .tz-sub .pj .pj-arr { transition: none !important; } }
+@media (hover: hover) { .tz-sub .pj-blm .pj-btn:hover .pj-arr, .tz-sub .pj-six .pj-btn:hover .pj-arr, .tz-sub .pj-ll .pj-btn:hover .pj-arr { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .pj-pin, .pj-pin::before { transition: none !important; } .tz-sub .pj a, .tz-sub .pj .pj-arr { transition: none !important; } .tz-sub .pj-ll .pj-dek::after { animation: none; } }
 
 @media (max-width: 900px) {
   .tz-sub .pj-intra { grid-template-columns: minmax(0, 1fr); gap: 28px; }
@@ -159,7 +178,7 @@
   .tz-sub .pj-intra .pj-checks .pj-bar { display: none; }
   .tz-sub .pj-intra .pj-go { padding-top: 14px; }
   .pj-shot img { aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
-  .tz-sub .pj-luna .pj-swirl { display: none; }
+  .tz-sub .pj-six .pj-logo { width: 40px; height: 40px; top: 14px; right: 14px; }
 }
 // Only where a card fits under the header with room to spare; on very short screens the shelf just scrolls.
 @media (max-width: 700px) and (min-height: 560px) {
@@ -172,7 +191,7 @@
   // A focused link in a covered card comes to the top of the pile.
   .pj-pin:focus-within { z-index: 2; }
   // A pinned card can only stay put while its container still has room below it. Without this run-out the last card
-  // (Luna) never lands on the pile: the whole deck scrolls away the moment it arrives.
+  // (Stock Z) never lands on the pile: the whole deck scrolls away the moment it arrives.
   .pj-grid::after { content: ''; flex: none; height: 26vh; margin-top: -28px; }
 }
 @media (max-width: 340px) and (min-height: 560px) { .pj-pin:not(.is-wide) > .pj { min-height: 388px; } }

@@ -1,9 +1,12 @@
 import React from 'react';
 import { ViteReactSSG } from 'vite-react-ssg';
+import RouteError from './components/RouteError';
 
 // A page module exports its component as `default` and, optionally, its <head> tags as `Head` (the same shape the
 // pages had under Gatsby). Routes load lazily, so each page only ships its own stylesheet.
+// errorElement is set here, not in `lazy`, so it still shows when the page's chunk itself fails to load.
 const page = (load) => ({
+  errorElement: <RouteError />,
   lazy: async () => {
     const mod = await load();
     const Page = mod.default;

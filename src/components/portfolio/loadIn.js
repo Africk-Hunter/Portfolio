@@ -105,6 +105,36 @@ export const ZINE_REVEALS = [
   ['.tz-foot-brand, .tz-foot-col, .tz-foot-base', 'up'],
 ];
 
+// Resolves once the window has loaded and SETTLE_FRAMES consecutive frames each took under SETTLE_FRAME_MS
+// (a fast PC passes in ~4 frames, so there is no visible delay), or after SETTLE_MAX_MS regardless.
+const SETTLE_FRAMES = 4;
+const SETTLE_FRAME_MS = 24;
+const SETTLE_MAX_MS = 2500;
+function settle(wait) {
+  return new Promise((resolve) => {
+    const started = performance.now();
+    let last = 0;
+    let good = 0;
+    let done = false;
+    let slow = false;
+    const end = () => { if (!done) { done = true; resolve(slow); } };
+    wait(SETTLE_MAX_MS).then(() => { slow = true; end(); });
+    const loaded = document.readyState === 'complete'
+      ? Promise.resolve()
+      : new Promise((r) => window.addEventListener('load', r, { once: true }));
+    loaded.then(() => {
+      const tick = (now) => {
+        if (done) return;
+        if (last) { const ok = now - last < SETTLE_FRAME_MS; good = ok ? good + 1 : 0; if (!ok) slow = true; }
+        last = now;
+        if (good >= SETTLE_FRAMES || now - started > SETTLE_MAX_MS) end();
+        else requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    });
+  });
+}
+
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -134,6 +164,7 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
     let disposed = false;
     let io = null;
     let flushAtEnd = null;
+    let lite = false; // the machine struggled to settle: play a lighter shockwave
     const waiters = [];
     const anims = [];
 
@@ -141,6 +172,14 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
       const t = setTimeout(resolve, ms);
       waiters.push(() => { clearTimeout(t); resolve(); });
     });
+    // While preparing, animations are created paused ("held") and started later with a single cheap play().
+    let hold = null;
+    let prepared = null;
+    const anim = (el, frames, opts) => {
+      const a = el.animate(frames, opts);
+      if (hold) { a.pause(); hold.push(a); }
+      return a;
+    };
     const skip = () => { skipped = true; waiters.splice(0).forEach((w) => w()); };
     const onKey = (e) => { if (e.key === 'Escape') skip(); };
 
@@ -152,7 +191,8 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
         const chars = Math.max(1, (label.textContent || '').trim().length);
         const dur = chars * TYPE_MS_PER_CHAR;
         label.classList.remove('tz-pre');
-        label.animate(
+        anim(
+          label,
           [{ opacity: 1, clipPath: 'inset(0 100% 0 0)' }, { opacity: 1, clipPath: 'inset(0 0% 0 0)' }],
           { duration: dur, delay: t, easing: `steps(${chars}, end)`, fill: 'backwards' },
         );
@@ -163,14 +203,20 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
     function play(el, variant, delay) {
       const v = VARIANTS[variant];
       el.classList.remove('tz-pre');
-      el.animate(v.frames, { duration: v.dur, delay: delay + (v.lag || 0), easing: v.ease, fill: 'backwards' });
+      anim(el, v.frames, { duration: v.dur, delay: delay + (v.lag || 0), easing: v.ease, fill: 'backwards' });
       if (variant === 'bar' && typed) typeIn(el, delay + v.dur);
     }
 
-    function finish(impact) {
-      if (disposed) return;
-      window.removeEventListener('pointerdown', skip);
-      window.removeEventListener('keydown', onKey);
+    // Everything expensive about the reveal: pick the elements, measure them, work out the shockwave delays and
+    // create every animation. Runs while the page is still hidden (tz-intro), long before the impact.
+    const byPosition = (a, b) => a.top - b.top || a.left - b.left;
+
+    function build(impact) {
+      // Measure the masthead letters now, before anything below changes the DOM (no layout thrash later).
+      const letterPos = impact ? letters.map((el) => {
+        const r = el.getBoundingClientRect();
+        return { el, x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      }) : [];
 
       const claimed = new Set();
       const variantOf = new Map();
@@ -186,10 +232,6 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
 
       if (typed) root.querySelectorAll(typed).forEach((el) => el.classList.add('tz-pre'));
 
-      anims.forEach((a) => a.cancel());
-      root.classList.remove('tz-intro');
-
-      const byPosition = (a, b) => a.top - b.top || a.left - b.left;
       const pending = new Set();
 
       // Whatever is already on screen when the intro ends comes in right away (staggered).
@@ -213,6 +255,64 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
           });
         }
       });
+
+      if (impact) {
+        // the masthead letters, already in place, get kicked up as the wave passes under them
+        letterPos.forEach(({ el, x, y }) => {
+          const k = Math.max(0.25, 1 - Math.hypot(x - impact.x, y - impact.y) / 1400);
+          anim(el, [
+            { translate: '0 0' },
+            { translate: `0 ${-26 * k}px`, offset: 0.25 },
+            { translate: `0 ${7 * k}px`, offset: 0.55 },
+            { translate: `0 ${-3 * k}px`, offset: 0.78 },
+            { translate: '0 0' },
+          ], { duration: 650, delay: waveDelay(x, y), easing: 'ease-out' });
+        });
+      }
+      return { pending, variantOf };
+    }
+
+    // Held work for the photo's impact: the shockwave rings and the whole reveal wave, created paused.
+    function prepare() {
+      const rootRect = root.getBoundingClientRect();
+      const r = photo.getBoundingClientRect();
+      const cx = r.left + r.width / 2;
+      const cy = r.top + r.height / 2;
+      const reach = Math.hypot(Math.max(cx - rootRect.left, rootRect.right - cx), Math.max(cy - rootRect.top, rootRect.bottom - cy)) + 40;
+      const x = cx - rootRect.left;
+      const y = cy - rootRect.top + root.scrollTop;
+      const rings = (hold = []);
+      ring(x, y, reach);
+      if (!lite) ring(x, y, reach, { delay: 110, border: 12, color: 'rgba(120, 190, 150, .6)', ms: 1150 });
+      const wave = (hold = []);
+      const state = build({ x: cx, y: cy });
+      hold = null;
+      prepared = { rings, wave, state };
+    }
+
+    function discardPrepared() {
+      if (!prepared) return;
+      prepared.rings.concat(prepared.wave).forEach((a) => a.cancel());
+      prepared = null;
+    }
+
+    function finish(impact) {
+      if (disposed) return;
+      window.removeEventListener('pointerdown', skip);
+      window.removeEventListener('keydown', onKey);
+
+      let state;
+      if (prepared && impact) {
+        ({ state } = prepared);
+      } else {
+        discardPrepared(); // skipped mid-intro: build the plain reveal instead
+        state = build(impact);
+      }
+      const { pending, variantOf } = state;
+
+      anims.forEach((a) => a.cancel());
+      root.classList.remove('tz-intro');
+      if (prepared && impact) prepared.wave.forEach((a) => a.play()); // the wave starts: one cheap call
 
       // Everything else waits until most of it is inside the viewport, clear of the bottom edge, so you see
       // the whole element arrive rather than catching it already half in.
@@ -241,22 +341,6 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
       }, { root, threshold: REVEAL_THRESHOLD, rootMargin: REVEAL_MARGIN });
       pending.forEach((el) => io.observe(el));
 
-      if (impact) {
-        // the masthead letters, already in place, get kicked up as the wave passes under them
-        letters.forEach((el) => {
-          const r = el.getBoundingClientRect();
-          const x = r.left + r.width / 2;
-          const y = r.top + r.height / 2;
-          const k = Math.max(0.25, 1 - Math.hypot(x - impact.x, y - impact.y) / 1400);
-          el.animate([
-            { translate: '0 0' },
-            { translate: `0 ${-26 * k}px`, offset: 0.25 },
-            { translate: `0 ${7 * k}px`, offset: 0.55 },
-            { translate: `0 ${-3 * k}px`, offset: 0.78 },
-            { translate: '0 0' },
-          ], { duration: 650, delay: waveDelay(x, y), easing: 'ease-out' });
-        });
-      }
       if (photo) { photo.style.visibility = ''; photo.style.transformOrigin = ''; }
 
       // At the very bottom the last elements can never clear the margin: bring in whatever is left.
@@ -288,14 +372,14 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
       const d = reach * 2;
       Object.assign(el.style, {
         position: 'absolute', left: `${cx - d / 2}px`, top: `${cy - d / 2}px`, width: `${d}px`, height: `${d}px`,
-        borderRadius: '50%', border: `${border}px solid ${color}`, boxShadow: `0 0 36px ${color}, inset 0 0 36px ${color}`,
+        borderRadius: '50%', border: `${border}px solid ${color}`, willChange: 'transform, opacity',
         pointerEvents: 'none', zIndex: 50, opacity: 0, boxSizing: 'border-box',
       });
       root.appendChild(el);
-      const a = el.animate([
+      const a = anim(el, [
         { transform: 'scale(0.03)', opacity: 0.95 },
         { transform: 'scale(1)', opacity: 0 },
-      ], { duration: ms, delay, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1)', fill: 'both' });
+      ], { duration: ms, delay, easing: 'cubic-bezier(0.1, 0.6, 0.3, 1)', fill: 'forwards' }); // not 'both': a held ring must stay invisible until it plays
       a.finished.then(() => el.remove(), () => el.remove());
     }
 
@@ -325,15 +409,13 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
         { transform: 'scale(1, 1)' },
       ], { duration: 520, easing: 'ease-out', fill: 'forwards' }));
       jolting(3.6);
-      jolting(1.5, root, 420);
+      if (!lite) jolting(1.5, root, 420);
 
-      const reach = Math.hypot(Math.max(cx - rootRect.left, rootRect.right - cx), Math.max(cy - rootRect.top, rootRect.bottom - cy)) + 40;
-      const x = cx - rootRect.left;
-      const y = cy - rootRect.top + root.scrollTop;
-      ring(x, y, reach);
-      ring(x, y, reach, { delay: 110, border: 12, color: 'rgba(120, 190, 150, .6)', ms: 1150 });
+      if (prepared) prepared.rings.forEach((a) => a.play()); // pre-rasterized rings: just start them
 
-      await wait(110);
+      await wait(lite ? 60 : 110);
+      // let the impact frame paint before finish() restyles the whole page
+      await new Promise((r) => requestAnimationFrame(() => r()));
       return { x: cx, y: cy };
     }
 
@@ -346,6 +428,11 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
         document.fonts ? document.fonts.load('900 120px Fraunces').catch(() => {}) : Promise.resolve(),
         wait(FONT_WAIT_MS),
       ]);
+      // Slow machines are still hydrating, decoding images and laying out here, so the first letters would
+      // drop into a stalled main thread. Hold the (invisible) start until the page has loaded and frames are steady.
+      lite = await settle(wait);
+      // Do all the heavy lifting now, while the page is empty and nobody can see a hitch.
+      if (photo && !skipped && !disposed) prepare();
       await wait(START_DELAY);
 
       for (let i = 0; i < letters.length && !skipped && !disposed; i++) {
@@ -374,7 +461,7 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
         await wait(isLast ? LAST_PAUSE_MS : GAP_MS);
       }
 
-      const impact = photo && !skipped && !disposed ? await slamPhoto() : null;
+      const impact = photo && prepared && !skipped && !disposed ? await slamPhoto() : null;
       finish(impact);
     }
 
@@ -383,6 +470,7 @@ export function useSlamIntro(rootRef, { mast, shake, reveals, typed, off = false
     return () => {
       disposed = true;
       skip();
+      discardPrepared();
       anims.forEach((a) => a.cancel());
       if (io) io.disconnect();
       if (flushAtEnd) root.removeEventListener('scroll', flushAtEnd);

@@ -2,21 +2,21 @@ import React, { useEffect, useRef, useState } from 'react';
 import externalLinkIcon from '../images/externalLink.svg';
 import githubIcon from '../images/githubIconBlack.svg';
 import intraconnectedPlaceholder from '../images/placeholders/intraconnected.app_(Desktop).png';
-import lunaPlaceholder from '../images/placeholders/lunalashandbeautyco.com_(Desktop).png';
+import sixOnTinPlaceholder from '../images/placeholders/sixontin.com_(Desktop).png';
 import stockZPlaceholder from '../images/placeholders/stock-z.com_main(Desktop).png';
 import whoseDebutPlaceholder from '../images/placeholders/whosedebut.com_(Nest Hub Max).png';
 import biggestLittleMediaPlaceholder from '../images/placeholders/biggestlittlemedia.com_(Desktop).png';
-import buildFlowOSPlaceholder from '../images/placeholders/buildflowos.com_(OG).png';
+import luckyLifePlaceholder from '../images/placeholders/luckylifetherapy.com_(OG).png';
 import { projects, defaultProjectIds } from '../data/projects';
 
 // Screenshots shown when a site can't be previewed live. Projects without one fall back to their logo.
 const PLACEHOLDER_IMAGES = {
   intraconnected: intraconnectedPlaceholder,
-  llabc: lunaPlaceholder,
+  sixOnTin: sixOnTinPlaceholder,
   stockZ: stockZPlaceholder,
   whoseDebut: whoseDebutPlaceholder,
   biggestLittleMedia: biggestLittleMediaPlaceholder,
-  buildFlowOS: buildFlowOSPlaceholder,
+  luckyLife: luckyLifePlaceholder,
 };
 
 // Origins each site allows to embed it, taken from its X-Frame-Options / CSP frame-ancestors
@@ -25,8 +25,6 @@ const PLACEHOLDER_IMAGES = {
 // on an error page), so they can't be detected at runtime. Re-probe if a site's headers change.
 const FRAME_ANCESTORS = {
   intraconnected: ['https://hunterafrick.com'], // frame-ancestors 'self' https://hunterafrick.com
-  llabc: [], // X-Frame-Options: DENY
-  buildFlowOS: [], // X-Frame-Options: DENY
   stockZ: ['https://hunterafrick.com', 'https://www.hunterafrick.com'], // frame-ancestors 'self' https://hunterafrick.com https://www.hunterafrick.com
 };
 

@@ -6,7 +6,7 @@ import { bio } from '../components/portfolio/data';
 import ProjectCards from '../components/portfolio/ProjectCards';
 
 const PATH = '/web-design/';
-const DESC = 'Hunter Africk designs and builds custom websites and web apps in Reno, NV. See the projects: Intraconnected, Biggest Little Media, Luna Lash & Beauty Co, Stock Z and more.';
+const DESC = 'Hunter Africk designs and builds custom websites and web apps in Reno, NV. See the projects: Intraconnected, Biggest Little Media, Six on Tin, Stock Z and more.';
 
 // A browser window with a seedling growing out of it (the same drawing as the Websites page of the zine).
 const Sprout = () => (

@@ -48,7 +48,9 @@
 .tz-pre { opacity: 0 !important; }
 .tz.tz-intro {
   overflow: hidden;
-  .tz-nav, .tz-page, .tz-ic-bg, .tz-foot, .tz-cover > :not(.tz-mast) { visibility: hidden; }
+  // opacity, not visibility: visibility is inherited, so lifting it restyles every descendant on the page (a ~200ms
+  // stall right as the photo's shockwave hits on slow machines); opacity only touches these few boxes
+  .tz-nav, .tz-page, .tz-ic-bg, .tz-foot, .tz-cover > :not(.tz-mast) { opacity: 0; }
   .tz-cover { overflow: visible; }
   .tz-mast > span { opacity: 0; }
 }
@@ -167,11 +169,11 @@
   h3 { margin-top: 4px; font: 700 30px/1.05 var(--serif); font-variation-settings: 'SOFT' 100, 'WONK' 1; color: var(--kelp); }
 }
 .tz-seed-win { aspect-ratio: 16 / 10; overflow: hidden; border-radius: 26px 46px 20px 40px / 30px 24px 40px 26px; background: var(--tank); box-shadow: var(--pressed), 0 0 0 2px var(--peat);
-  img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  img, video { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
   &.is-square img { object-fit: contain; padding: 10px; } }
 .tz-seed-link { display: block; width: 100%; height: 100%; cursor: pointer; }
 .tz-live.tz-live-on iframe { pointer-events: auto; }
-// screenshot shown until a deferred live site has loaded
+// screenshot shown until the live site has loaded
 .tz-live .tz-live-ph { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; object-position: top; }
 .tz-live { position: relative; width: 100%; overflow: hidden; background: #fff;
   iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; } }

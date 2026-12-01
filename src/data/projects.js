@@ -2,8 +2,8 @@ import stockZImage from '../images/StockZ-4x3.png';
 import ghostwryteImage from '../images/ghostwryte.png';
 import portfolioImage from '../images/portfolio.png';
 import twentyOnImage from '../images/20on20off.png';
-import llabcImage from '../images/lunalashlogo.svg';
-import buildFlowOSImg from '../images/placeholders/buildflowos.com_(OG).png';
+import sixOnTinImage from '../images/sixontin-logo.svg';
+import luckyLifeImg from '../images/luckylife-logo.svg';
 import intraconnectedImg from '../images/intraconnected.svg';
 import biggestLittleMediaImg from '../images/BiggestLittleMedia.svg';
 import whoseDebutImg from '../images/whoseDebut.svg';
@@ -47,17 +47,15 @@ export const projects = {
       { name: 'Claude' },
     ]
   },
-  llabc: {
-    projectTitle: 'Luna Lash & Beauty Co',
-    projectDesc: 'Website for Luna Lash & Beauty Co., designed to highlight services and connect with clients effortlessly.',
-    projectLink: 'https://lunalashandbeautyco.com/',
-    githubLink: 'https://github.com/Africk-Hunter/luna-lash-beauty-site',
-    projectImage: llabcImage,
+  sixOnTin: {
+    projectTitle: 'Six on Tin',
+    projectDesc: 'A sales site for a small-home community in Henderson, NV.',
+    projectLink: 'https://sixontin.com',
+    githubLink: '',
+    projectImage: sixOnTinImage,
     technologyArray: [
-      { name: 'React.JS' },
-      { name: 'Sass' },
-      { name: 'Gatsby' },
-      { name: 'Typescript' },
+      { name: 'React.js' },
+      { name: 'Vite' },
     ]
   },
   stockZ: {
@@ -73,15 +71,16 @@ export const projects = {
       { name: 'Firebase' }
     ]
   },
-  buildFlowOS: {
-    projectTitle: 'BuildFlowOS',
-    projectDesc: 'Marketing site for BuildFlowOS, construction planning software that connects quantities, crews, labor hours, schedule and cost in one model. I designed and built the website; the software is theirs.',
-    projectLink: 'https://buildflowos.com',
+  luckyLife: {
+    projectTitle: 'Lucky Life Therapy',
+    projectDesc: 'Website for Lucky Life Therapy, Patricia Greenfield’s perinatal, couples and family therapy practice in Henderson, NV, with a private contact form and illustrated scenery.',
+    projectLink: 'https://luckylifetherapy.com',
     githubLink: '',
-    projectImage: buildFlowOSImg,
+    projectImage: luckyLifeImg,
     technologyArray: [
       { name: 'React.js' },
-      { name: 'TypeScript' },
+      { name: 'Vite' },
+      { name: 'Sass' },
     ]
   },
   ghostwryte: {
@@ -123,4 +122,4 @@ export const projects = {
 };
 
 // Order used by the home page. Keep exactly this order.
-export const defaultProjectIds = ['intraconnected', 'whoseDebut', 'biggestLittleMedia', 'buildFlowOS', 'stockZ', 'llabc'];
+export const defaultProjectIds = ['intraconnected', 'whoseDebut', 'biggestLittleMedia', 'luckyLife', 'sixOnTin', 'stockZ'];
