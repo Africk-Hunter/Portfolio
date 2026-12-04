@@ -69,7 +69,7 @@ const AboutButtons = ({ showSpotify }) => {
       </a>
       {showSpotify && (
         <a className="aboutButtonSquare" href='https://open.spotify.com/artist/5u2QScv7e1WEwV17Oy2vpb?si=qoekf4dAQe6_hVAVKaWreQ' target="_blank" rel="noopener noreferrer">
-          <img src={spotifyIcon} alt="LinkedIn" className='buttonPicture' />
+          <img src={spotifyIcon} alt="Spotify" className='buttonPicture' />
         </a>
       )}
       <button className="aboutContactButton" onClick={() => scrollTo('#Contact')}>
@@ -88,7 +88,7 @@ const AboutText = ({ bio }) => {
         {bio ?? (
           <>
             I’m a creative based in Reno, NV making cool shit. I enjoy making music, writing stories, building websites, drawing, and otherwise putting myself in a position to grow.<br /><br />
-            I have a bachelors degree in Computer Science & Engineering from UNR. When I’m not creating, I enjoy listening to music, reading books, relaxing at the park, and hanging out with my girlfriend :)
+            I have a bachelor’s degree in Computer Science & Engineering from UNR. When I’m not creating, I enjoy listening to music, reading books, relaxing at the park, and hanging out with my girlfriend :)
           </>
         )}
       </p>

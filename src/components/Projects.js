@@ -67,7 +67,7 @@ const ProjectCard = (props) => {
           )}
           <section className='projectDescriptionWrapper'>
             <ProjectDescription projectName={props.projectInfo.projectTitle} description={props.projectInfo.projectDesc} link={props.projectInfo.projectLink} />
-            <section className='projectDescirptionBottomBar'>
+            <section className='projectDescriptionBottomBar'>
               <ProjectTechnologies technologies={props.projectInfo.technologyArray} />
               <ProjectCardButtonLinks projectLink={props.projectInfo.projectLink} githubLink={props.projectInfo.githubLink} />
             </section>

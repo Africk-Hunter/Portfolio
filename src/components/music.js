@@ -11,7 +11,7 @@ const Music = () => {
   const music_CollectionOfSounds = {
     musicTitle: 'Collection of Sounds',
     musicRelease: 'Released October 2025',
-    musicDesc: 'My first album!! Produced, written, recorded, mixed, and mastered by me. The album art is also by me. \n\nCollection of Sounds is a conscious/alternative hip hop album that explores the sounds, aesthetics, and moods that speak to me. It was shaped by my inspirations: Andre 3000, Tyler The Creator, Tame Impala, Common, Q-Tip, Erykah Badu, and many more :)',
+    musicDesc: 'My first album!! Produced, written, recorded, mixed, and mastered by me. The album art is also by me. \n\nCollection of Sounds is a conscious/alternative hip hop album that explores the sounds, aesthetics, and moods that speak to me. It was shaped by my inspirations: Andre 3000, Tyler, The Creator, Tame Impala, Common, Q-Tip, Erykah Badu, and many more :)',
     spotifyLink: 'https://open.spotify.com/album/6oQwDQMkd8XiIPoHQBWEDe?si=wQSGork6RAelJ_mNiNuCVA',
     appleMusicLink: 'https://music.apple.com/us/album/collection-of-sounds/1844427260',
     bandcampLink: 'https://huntersmusic.bandcamp.com/album/collection-of-sounds',

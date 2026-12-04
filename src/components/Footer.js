@@ -32,7 +32,7 @@ const Footer = ({ links = ['Home', 'Music', 'Websites', 'Contact'], showSpotify 
           </a>
           {showSpotify && (
             <a className="aboutButtonSquare" href='https://open.spotify.com/artist/5u2QScv7e1WEwV17Oy2vpb?si=qoekf4dAQe6_hVAVKaWreQ' target="_blank" rel="noopener noreferrer">
-              <img src={spotifyIcon} alt="LinkedIn" className='buttonPicture' />
+              <img src={spotifyIcon} alt="Spotify" className='buttonPicture' />
             </a>
           )}
         </div>

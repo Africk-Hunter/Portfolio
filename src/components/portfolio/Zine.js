@@ -403,7 +403,7 @@ export default function Zine() {
         <header className="tz-field-head">
           <p className="tz-kicker">p.12 &middot; Build</p>
           <h2>Websites</h2>
-          <p className="tz-stand">My showcase websites. All designed and developed my me :)</p>
+          <p className="tz-stand">My showcase websites. All designed and developed by me :)</p>
           <p className="tz-swipe" aria-hidden="true">Swipe through all {sites.length} &rarr;</p>
         </header>
         <SitePackets items={sites} />
@@ -481,7 +481,7 @@ export default function Zine() {
             <dt>You make music, websites, stories, and drawings. Which one are you?</dt>
             <dd>I&rsquo;m just me. Corny, I know. But also true. I follow my creativity and don&rsquo;t worry about putting a label on myself. I think that dipping my toes into one medium allows me to create unique ideas in another.</dd>
             <dt>What are your qualifications?</dt>
-            <dd>I have my Bachelors in Computer Science &amp; Engineering from UNR. Also a whole lot of passion :)</dd>
+            <dd>I have my Bachelor&rsquo;s in Computer Science &amp; Engineering from UNR. Also a whole lot of passion :)</dd>
             <dt>And when you&rsquo;re not creating?</dt>
             <dd>I'm listening to music, playing Wii, chilling at Rancho San Rafael [the park], or hanging out with my girlfriend.</dd>
           </dl>

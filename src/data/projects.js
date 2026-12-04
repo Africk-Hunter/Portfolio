@@ -65,7 +65,7 @@ export const projects = {
     githubLink: 'https://github.com/Africk-Hunter/StockZ',
     projectImage: stockZImage,
     technologyArray: [
-      { name: 'Javascript' },
+      { name: 'JavaScript' },
       { name: 'HTML' },
       { name: 'Tailwind CSS' },
       { name: 'Firebase' }
@@ -90,7 +90,7 @@ export const projects = {
     githubLink: 'https://github.com/CS425Team46/Ghostwryrte.ai',
     projectImage: ghostwryteImage,
     technologyArray: [
-      { name: 'Javascript' },
+      { name: 'JavaScript' },
       { name: 'HTML' },
       { name: 'CSS' },
       { name: 'Firebase' }
@@ -103,7 +103,7 @@ export const projects = {
     githubLink: 'https://github.com/Africk-Hunter/Portfolio',
     projectImage: portfolioImage,
     technologyArray: [
-      { name: 'React.JS' },
+      { name: 'React.js' },
       { name: 'Sass' },
       { name: 'Vite' },
     ]
@@ -115,7 +115,7 @@ export const projects = {
     githubLink: 'https://github.com/Africk-Hunter/20ON20OFF',
     projectImage: twentyOnImage,
     technologyArray: [
-      { name: 'React.JS' },
+      { name: 'React.js' },
       { name: 'CSS' },
     ]
   },

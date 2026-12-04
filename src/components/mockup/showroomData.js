@@ -9,7 +9,7 @@ export { aboutPicture };
 
 export const bio = [
   'I’m a creative based in Reno, NV making cool shit. I enjoy making music, writing stories, building websites, drawing, and otherwise putting myself in a position to grow.',
-  'I have a bachelors degree in Computer Science & Engineering from UNR. When I’m not creating, I enjoy listening to music, reading books, relaxing at the park, and hanging out with my girlfriend :)',
+  'I have a bachelor’s degree in Computer Science & Engineering from UNR. When I’m not creating, I enjoy listening to music, reading books, relaxing at the park, and hanging out with my girlfriend :)',
 ];
 
 export const profile = [
@@ -33,7 +33,7 @@ export const album = {
     ['genre', 'conscious / alt hip hop'],
     ['made by', 'me, start to finish'],
   ],
-  desc: 'My first album!! Produced, written, recorded, mixed, and mastered by me. The album art is also by me. It explores the sounds, aesthetics, and moods that speak to me, shaped by Andre 3000, Tyler The Creator, Tame Impala, Common, Q-Tip, Erykah Badu, and many more :)',
+  desc: 'My first album!! Produced, written, recorded, mixed, and mastered by me. The album art is also by me. It explores the sounds, aesthetics, and moods that speak to me, shaped by Andre 3000, Tyler, The Creator, Tame Impala, Common, Q-Tip, Erykah Badu, and many more :)',
   links: [
     { label: 'spotify', href: 'https://open.spotify.com/album/6oQwDQMkd8XiIPoHQBWEDe?si=wQSGork6RAelJ_mNiNuCVA' },
     { label: 'apple music', href: 'https://music.apple.com/us/album/collection-of-sounds/1844427260' },

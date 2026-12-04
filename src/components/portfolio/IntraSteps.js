@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 // The four steps under the Intraconnected spotlight: card icons, and the little "app window" that opens on a click
-// with a looping animation of that step. Icons are drawn in currentColor. Pen, padlock are from Intraconnected's own
+// with a looping animation of that step. Icons are drawn in currentColor. The pen and padlock are from Intraconnected's own
 // icon set; the branch and checklist glyphs were drawn to match.
 export const steps = [
   {
@@ -20,7 +20,7 @@ export const steps = [
   },
   {
     title: 'Add the detail',
-    short: 'Integrate To-dos and links into the tree.',
+    short: 'Integrate to-dos and links into the tree.',
     long: 'Give any node a checklist or a link. The detail lives with the idea instead of in some other app, so the plan and the work stay in the same place.',
     color: '#2049C5',
     light: true,
