@@ -19,6 +19,13 @@ const routes = [
   { path: '/', ...page(() => import('./pages/index')) },
   { path: '/web-design', ...page(() => import('./pages/web-design')) },
   { path: '/music', ...page(() => import('./pages/music')) },
+  // The blog home is always there; while src/blog/posts.ts is empty it is noindex and nothing links to it.
+  { path: '/blog', ...page(() => import('./pages/blog')) },
+  // Post routes. __BLOG_SLUGS__ is filled in by vite.config.js from that file, so the posts themselves stay out of
+  // this entry chunk. Each post is prerendered (getStaticPaths).
+  ...(__BLOG_SLUGS__.length ? [
+    { path: '/blog/*', getStaticPaths: () => __BLOG_SLUGS__.map((s) => `/blog/${s}`), ...page(() => import('./pages/blog-post')) },
+  ] : []),
   // Private client link: noindex, not in the sitemap.
   { path: '/intake', ...page(() => import('./pages/intake')) },
   // Private template editor (password-gated by its function); noindex, not in the sitemap.
@@ -33,6 +40,9 @@ if (import.meta.env.DEV) {
   routes.push(
     { path: '/lang_old', ...page(() => import('./pages/lang_old')) },
     { path: '/mockup', ...page(() => import('./pages/mockup')) },
+    // Every blog block in the site's style, from the kit's sample posts.
+    { path: '/blog-kit', ...page(() => import('./pages/blog-kit')) },
+    { path: '/blog-kit/*', ...page(() => import('./pages/blog-kit')) },
   );
 }
 

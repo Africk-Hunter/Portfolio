@@ -10,6 +10,7 @@ export const EMAIL = 'HunterAfrick@gmail.com';
 const NEXT_NOTE = {
   '/web-design/': 'Sites built for real businesses, from design to launch.',
   '/music/': 'Records, sleeves and where to hear them.',
+  '/blog/': 'Notes on building websites and making records.',
 };
 
 // The header's only tab is Contact (scrolls to the cards at the foot), so the bar is the same height as on the cover.

@@ -1,0 +1,115 @@
+// The blog (src/blog-kit) in the zine's language. Loaded after the kit's own blog.css, on blog pages only.
+//
+// Two layers, neither of which edits the kit:
+//   _blog-material.scss  generated: the kit's hard outlines / offset shadows / square corners become moulded plastic
+//   this file            by hand: palette, type, and the pieces whose shape changes (hero, stickers, tank bands)
+//
+// Kit accents → zine colours: leaf = tangerine ("ours", primary), sky = seaglass, link = lichen,
+// indigo = kelp and vault = tank (the kit sets light text on those two).
+
+@import 'blog-material';
+
+.tz-blog {
+  // shared with the material layer
+  --zb-r: 18px 26px 20px 28px / 24px 18px 26px 20px; // a smaller "bud"
+  --zb-r-s: 10px 14px 10px 14px / 12px 10px 14px 10px;
+  --zb-lift: inset 0 2px 0 rgba(255, 255, 255, .75), inset 0 -4px 6px rgba(52, 80, 43, .18), 0 5px 0 rgba(38, 30, 22, .18), 0 20px 26px -12px rgba(18, 37, 29, .45);
+  --zb-press: var(--pressed);
+  --zb-gloss: linear-gradient(180deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 50%);
+  --zb-paper: #FBF9EE;
+
+  // the kit's theme variables (see the top of blog.css)
+  .blogPage {
+    --blog-ink: var(--peat);
+    --blog-line: var(--peat);
+    --blog-paper: var(--zb-paper);
+    --blog-bg: transparent;
+    --blog-grid: transparent;
+    --blog-leaf: var(--tangerine);
+    --blog-sky: var(--seaglass);
+    --blog-link: var(--lichen);
+    --blog-indigo: var(--kelp);
+    --blog-vault: var(--tank);
+    --blog-roots: #8A6A3E;
+    --blog-note: var(--kelp);
+    --blog-font: 'Bricolage Grotesque', system-ui, sans-serif;
+    --blog-font-ui: 'Bricolage Grotesque', system-ui, sans-serif;
+    --bk-text: var(--peat);
+    --ours-fill: var(--tangerine);
+    --ours-ink: var(--peat);
+    --paper: var(--zb-paper);
+
+    // the zine's paper shows through; the sticky nav is ~58px, not the kit's assumed 72px
+    min-height: 0;
+    background: none;
+    font-size: 18px;
+  }
+
+  // zine.scss sets every h2 in the sheet to an 84px display serif (.tz h2), which outranks the kit's single-class
+  // rules; every kit h2 (blogH2, blogIndexTitle, blogBranchHead, blogSticker, blogCtaTitle) is re-sized below.
+}
+
+// ── type ────────────────────────────────────────────────────────────────────────
+// Display serif (Fraunces, soft and wonky) for headings, the LCD face for small labels, Bricolage for reading.
+@mixin serif($w: 800) { font-family: var(--serif); font-weight: $w; font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 1; }
+@mixin lcd { font-family: var(--lcd); font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+
+.tz-blog {
+  .blogHeroTitle { @include serif(900); color: var(--kelp); letter-spacing: -.045em; line-height: .95; font-size: clamp(42px, 6vw, 84px); }
+  .blogHeroSub { max-width: 36ch; font: italic 300 clamp(19px, 2vw, 24px)/1.35 var(--serif); font-variation-settings: 'SOFT' 100; color: var(--ink2); }
+  .blogH2, .blogCtaTitle { @include serif(800); color: var(--kelp); letter-spacing: -.03em; line-height: 1; font-size: clamp(30px, 3.8vw, 46px); }
+  .blogIndexTitle, .blogCardTitle, .blogStepTitle, .blogPanelTitle, .blogScenarioTitle, .blogSpreadQ, .blogCxCardTitle, .blogPage2Head {
+    @include serif(800); letter-spacing: -.02em; }
+  .blogIndexTitle { color: var(--kelp); font-size: clamp(24px, 2.4vw, 32px); line-height: 1.05; }
+
+  .blogKicker, .blogMeta, .blogTocLabel, .blogRailLabel, .blogTableCorner, .blogNodeKind, .blogHeroCount, .blogNewBadge,
+  .blogCxText.is-eyebrow, .blogCxCodeLabel, .blogPlateLabel, .blogCrossHead, .blogScoreWho, .blogScoreName, .blogManFate,
+  .blogCalloutNoteLabel, .blogPanelNo, .blogCtaFine, .blogBranchCount, .blogBlockLink, .blogScoreSeg {
+    @include lcd; }
+  .blogKicker { font-size: 14px; color: var(--tangerine); }
+  .blogHeroSub { margin-top: 20px; }
+  .blogScenarioWinner, .blogScenarioNo, .blogCxTag, .blogEdge { font-family: var(--lcd); font-weight: 400; letter-spacing: .04em; }
+  .blogMeta { font-size: 13px; color: var(--ink2); }
+  .blogP { font-weight: 400; }
+  .blogP--lead { font-weight: 400; }
+  .blogLead .blogP--lead:first-child::first-letter { float: left; margin: 6px 10px 0 0; @include serif(900); font-size: 4.2em; line-height: .72; color: var(--tangerine); }
+
+  // section headings: a moulded sticker in Fraunces, still tilted the way the kit tilts them
+  .blogSticker { @include serif(800); font-size: clamp(26px, 3.2vw, 38px); line-height: 1.05; letter-spacing: -.02em; color: var(--peat); padding: 8px 22px 10px; background-image: var(--zb-gloss); }
+  .blogSticker--indigo, .blogSticker--vault { color: var(--shell); }
+  .blogNum { @include serif(900); font-size: 21px; background-image: radial-gradient(circle at 35% 28%, rgba(255, 255, 255, .7), transparent 45%); }
+}
+
+// ── post hero ───────────────────────────────────────────────────────────────────
+.tz-blog {
+  .blogHero { padding-top: clamp(56px, 7vh, 72px); }
+  .blogCrumb { @include lcd; font-size: 14px; padding: 7px 16px 7px 12px; background: var(--zb-gloss), var(--zb-paper); }
+  .blogKicker--pill { color: var(--peat); background: var(--zb-gloss), var(--lichen); border-radius: var(--pebble); }
+  .blogTocLink { font-weight: 600; background: rgba(255, 255, 255, .5); transition: transform .4s var(--boing), background .2s;
+    &:hover { background: rgba(197, 215, 126, .55); transform: rotate(-2deg) scale(1.05); } }
+}
+
+// ── blocks ──────────────────────────────────────────────────────────────────────
+.tz-blog {
+  .blogPanel { background: var(--zb-gloss), var(--zb-paper); }
+  .blogCard, .blogTableWrap, .blogStepBox, .blogFaqItem { background-color: var(--zb-paper); }
+  .blogFaqItem summary { @include serif(700); font-size: 20px; letter-spacing: -.01em; }
+  .blogTable { font-size: 16px; }
+  .blogTable thead th { @include lcd; font-size: 13px; }
+  .blogChip, .blogCxPill { border-radius: var(--pebble); }
+
+  // the callout: a dark tank band with the verdict in the display serif, as on the inner pages
+  .blogCallout { background: radial-gradient(60% 80% at 100% 0, rgba(121, 212, 192, .22), transparent 70%), var(--tank); color: var(--shell); border-color: var(--peat); }
+  .blogCalloutKicker, .blogCalloutText { @include serif(900); letter-spacing: -.03em; }
+  .blogPage .blogCallout--ours .blogCalloutKicker { color: var(--fly); }
+  .blogPage .blogCallout--ours .blogCalloutText { color: var(--shell); }
+}
+
+// ── closing call to action ──────────────────────────────────────────────────────
+.tz-blog {
+  .blogCta { background: var(--zb-gloss), var(--lichen); }
+  .blogCtaRoot { @include serif(800); background: var(--zb-gloss), var(--zb-paper); }
+  .blogCtaBranch { font-weight: 700; background: var(--zb-gloss), var(--zb-paper); }
+  .blogCtaBranch--main { background: var(--zb-gloss), var(--tangerine); }
+  .blogRelated a { font-weight: 700; text-decoration: underline wavy var(--tangerine) 1.5px; text-underline-offset: 4px; }
+}

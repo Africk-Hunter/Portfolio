@@ -1,15 +1,24 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vite';
+import { defineConfig, transformWithEsbuild } from 'vite';
 import react from '@vitejs/plugin-react';
+import { POSTS } from './src/blog/posts.ts';
+import { sortPosts, validatePosts } from './src/blog-kit/src/posts.ts';
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const saved = JSON.parse(fs.readFileSync(path.join(root, 'src/data/background.json'), 'utf8'));
 const SITE = 'https://hunterafrick.com';
 
-// Public pages, in sitemap order. 404 is left out (noindex).
-const SITEMAP_PATHS = ['/', '/web-design/', '/music/'];
+// A broken post (duplicate slug or section heading, bad date, missing related post) stops the dev server and the build.
+const blogProblems = validatePosts(POSTS);
+if (blogProblems.length) throw new Error(`src/blog/posts.ts:\n  ${blogProblems.join('\n  ')}`);
+const BLOG = sortPosts(POSTS);
+
+// Public pages, in sitemap order. 404 is left out (noindex). The blog is listed once it has posts.
+const SITEMAP_PATHS = ['/', '/web-design/', '/music/', ...(BLOG.length ? ['/blog/', ...BLOG.map((p) => `/blog/${p.slug}/`)] : [])];
+const LASTMOD = Object.fromEntries(BLOG.map((p) => [`/blog/${p.slug}/`, p.updated || p.published]));
+if (BLOG.length) LASTMOD['/blog/'] = BLOG[0].updated || BLOG[0].published;
 
 // Paint the saved page colour in the static HTML so it does not flash the stylesheet's colour first.
 const pageBackground = () => ({
@@ -19,12 +28,27 @@ const pageBackground = () => ({
     : html),
 });
 
+// The esbuild option below is set up for .js files with JSX, which leaves TypeScript untouched. The blog kit
+// (src/blog-kit, src/blog/posts.ts) is TypeScript, so it is compiled here.
+const typescript = () => ({
+  name: 'blog-kit-typescript',
+  enforce: 'pre',
+  transform(code, id) {
+    const file = id.split('?')[0];
+    if (!/\.tsx?$/.test(file) || file.includes('node_modules')) return null;
+    return transformWithEsbuild(code, file, { loader: file.endsWith('x') ? 'tsx' : 'ts', jsx: 'automatic' });
+  },
+});
+
 export default defineConfig({
   publicDir: 'static',
+  // Post slugs only (not the posts), for the routes and the footer link. Restart the dev server after adding a post.
+  define: { __BLOG_SLUGS__: JSON.stringify(BLOG.map((p) => p.slug)) },
   plugins: [
     pageBackground(),
     // Components are written as .js files with JSX in them.
     react({ include: /\.(js|jsx)$/ }),
+    typescript(),
   ],
   esbuild: { loader: 'jsx', include: /src\/.*\.jsx?$/, exclude: [] },
   optimizeDeps: { esbuildOptions: { loader: { '.js': 'jsx' } } },
@@ -58,7 +82,7 @@ export default defineConfig({
         fs.rmSync(path.join(dir, '404'), { recursive: true, force: true });
       }
       // Same file names the Gatsby build produced, so robots.txt and Search Console keep working.
-      const urls = SITEMAP_PATHS.map((p) => `  <url><loc>${SITE}${p}</loc></url>`).join('\n');
+      const urls = SITEMAP_PATHS.map((p) => `  <url><loc>${SITE}${p}</loc>${LASTMOD[p] ? `<lastmod>${LASTMOD[p]}</lastmod>` : ''}</url>`).join('\n');
       const urlset = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
       fs.writeFileSync(path.join(dir, 'sitemap-0.xml'), urlset);
       fs.writeFileSync(path.join(dir, 'sitemap.xml'), urlset);
