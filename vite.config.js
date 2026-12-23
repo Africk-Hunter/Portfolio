@@ -56,6 +56,8 @@ export default defineConfig({
     // The two unported design workshop pages (dev only) still import from 'gatsby'; this keeps them untouched.
     alias: { gatsby: path.join(root, 'src/dev/gatsby-shim.js') },
   },
+  // The audio converter's engine (src/blog/audio) gets a stable chunk name so its preloads can be dropped below.
+  build: { rollupOptions: { output: { manualChunks: (id) => (id.includes('/node_modules/mediabunny/') ? 'mediabunny' : undefined) } } },
   css: { preprocessorOptions: { scss: { silenceDeprecations: ['import', 'global-builtin', 'color-functions', 'mixed-decls'] } } },
   ssgOptions: {
     entry: 'src/main.jsx',
@@ -69,6 +71,9 @@ export default defineConfig({
         const file = path.join(root, 'dist', href);
         return fs.existsSync(file) ? `<style>${fs.readFileSync(file, 'utf8')}</style>` : tag;
       });
+      // The audio converter loads its engine on idle and each WebAssembly encoder only when the browser lacks one
+      // (AAC is for Firefox alone). Preloading them would download ~600 KB of gzip with the page for nothing.
+      out = out.replace(/<link rel="modulepreload"[^>]*href="\/assets\/mediabunny[^"]*"[^>]*>/g, '');
       return out;
     },
     // "*" routes are never prerendered by vite-react-ssg, so 404 is an explicit route (see src/main.jsx).

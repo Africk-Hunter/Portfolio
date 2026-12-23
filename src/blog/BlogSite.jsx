@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
 import { BlogProvider } from '../blog-kit/src';
 import ZineShell from '../components/portfolio/ZineShell';
+import AudioConverter from './audio/AudioConverter';
 import '../blog-kit/styles/blog.css';
 import '../styles/portfolio/blog.scss';
 
@@ -43,12 +44,17 @@ const CTA = {
   fine: `Or write to ${EMAIL}.`,
 };
 
+// This site's own block types (posts use them as { type: 'audioConverter', heading }).
+const BLOCKS = {
+  audioConverter: { render: () => <AudioConverter />, layout: 'full' },
+};
+
 // Wraps a post page in the kit's provider with this site's settings.
 // `posts` and `basePath` are props so the dev-only /blog-kit showcase can reuse the same setup with the sample posts.
 export default function BlogSite({ posts, basePath = '/blog', children }) {
   const navigate = useNavigate();
   return (
-    <BlogProvider config={{ posts, basePath, Link, navigate: (href) => navigate(href), Shell, cta: CTA }}>
+    <BlogProvider config={{ posts, basePath, Link, navigate: (href) => navigate(href), Shell, cta: CTA, blocks: BLOCKS }}>
       {children}
     </BlogProvider>
   );

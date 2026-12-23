@@ -16,7 +16,11 @@
     "blog:material": "node scripts/blog-zine-material.mjs"
   },
   "dependencies": {
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "@mediabunny/flac-encoder": "^1.66.8",
+    "@mediabunny/mp3-encoder": "^1.66.8",
     "@netlify/blobs": "^11.1.9",
+    "mediabunny": "^1.66.8",
     "nodemailer": "^10.6.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",

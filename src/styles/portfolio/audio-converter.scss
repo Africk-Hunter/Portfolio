@@ -1,0 +1,143 @@
+// The audio converter block (src/blog/audio/AudioConverter.js), in the zine's materials. One idea: a moulded paper
+// deck with a tank-green screen set into it. The screen is the drop target and the readout; under it sit one row of
+// jelly keys, then a plain list. Uses the zine's tokens (--peat, --tank, --moulded, --pressed ...) from zine.scss.
+
+@mixin lcd { font-family: var(--lcd); font-weight: 400; letter-spacing: .04em; text-transform: uppercase; }
+$gloss: linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0) 50%);
+
+// A post whose job is the tool: a tighter hero so the deck is on screen when the page opens.
+.tz-blog .blogPage:has(.ac) {
+  .blogHero { padding-top: clamp(28px, 4vh, 44px); }
+  .blogHeroTitle { font-size: clamp(40px, 5.2vw, 72px); }
+  .blogLead { margin-bottom: 0; }
+  .blogLead .blogP--lead:first-child::first-letter { float: none; margin: 0; font: inherit; color: inherit; }
+}
+
+.ac {
+  position: relative; display: grid; gap: 16px; margin-top: 22px; padding: clamp(14px, 2.4vw, 20px);
+  border: 2.5px solid var(--peat); border-radius: 26px 34px 28px 36px / 32px 26px 34px 28px;
+  background: $gloss, #FBF9EE; box-shadow: var(--moulded);
+
+  :where(fieldset) { margin: 0; padding: 0; border: 0; min-width: 0; }
+  input[type='radio'], .ac-file { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+  :where(button) { font: inherit; cursor: pointer; }
+}
+.ac-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+// ── the screen: drop target and readout ─────────────────────────────────────────
+.ac-screen {
+  position: relative; display: grid; place-content: center; justify-items: center; gap: 8px; min-height: 168px; padding: 20px; overflow: hidden;
+  text-align: center; cursor: pointer;
+  border-radius: 16px 20px 16px 20px / 18px 16px 20px 16px;
+  background: radial-gradient(70% 120% at 50% 0, rgba(121, 212, 192, .16), transparent 70%), var(--tank);
+  box-shadow: inset 0 3px 12px rgba(5, 14, 10, .7), 0 0 0 2px var(--peat), 0 1px 0 3px rgba(255, 255, 255, .7);
+  transition: background-color .25s, box-shadow .25s;
+  // glass glare
+  &::after { content: ''; position: absolute; inset: 0 0 60% 0; background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, 0)); pointer-events: none; }
+  &:hover, .ac[data-drag] & { background-color: #24473A; }
+  .ac[data-drag] & { box-shadow: inset 0 3px 12px rgba(5, 14, 10, .7), 0 0 0 2px var(--peat), 0 0 0 6px rgba(212, 242, 60, .45); }
+  &:focus-within { outline: 3px solid var(--seaglass); outline-offset: 4px; }
+}
+.ac-screen-main {
+  @include lcd; font-size: clamp(18px, 2.4vw, 24px); color: var(--fly); text-shadow: 0 0 10px rgba(212, 242, 60, .5);
+  animation: ac-flick .45s steps(1) backwards; transition: transform .5s var(--boing);
+  // while converting, the readout rises to make room for the meter
+  .is-busy & { transform: translateY(-24px); }
+}
+.ac-num { font-weight: inherit; color: var(--tangerine); text-shadow: 0 0 10px rgba(255, 107, 44, .6); }
+@keyframes ac-flick { 0% { opacity: 0; } 20% { opacity: .7; } 35% { opacity: .15; } 55% { opacity: 1; } 70% { opacity: .5; } 85% { opacity: 1; } }
+
+// the level meter: segmented bars that bounce while files convert, lit lime from the left as the work gets done,
+// with an orange bar at the leading edge
+.ac-meter {
+  position: absolute; left: 12%; right: 12%; bottom: 20px; height: 46px; display: flex; gap: 4px; pointer-events: none;
+  filter: drop-shadow(0 0 5px rgba(212, 242, 60, .3));
+  opacity: 0; transform: translateY(10px); transition: opacity .35s, transform .5s var(--boing);
+  .is-busy & { opacity: 1; transform: none; }
+  i {
+    flex: 1; color: rgba(212, 242, 60, .14); transition: color .25s;
+    background: repeating-linear-gradient(to top, currentColor 0 3px, transparent 3px 5px);
+    clip-path: inset(85% 0 0 0); animation: ac-eq var(--d) ease-in-out var(--o) infinite alternate paused;
+    .is-busy & { animation-play-state: running; }
+    &.is-lit { color: var(--fly); }
+    &.is-head { color: var(--tangerine); }
+  }
+}
+@keyframes ac-eq {
+  0% { clip-path: inset(88% 0 0 0); } 30% { clip-path: inset(34% 0 0 0); } 55% { clip-path: inset(66% 0 0 0); }
+  80% { clip-path: inset(18% 0 0 0); } 100% { clip-path: inset(6% 0 0 0); }
+}
+.ac-screen-sub { font-size: 15px; color: rgba(242, 239, 223, .6); text-decoration: underline rgba(242, 239, 223, .3) 1px; text-underline-offset: 4px; }
+.ac-cursor { display: inline-block; width: .55em; height: .95em; margin-left: .3em; vertical-align: -.1em; background: currentColor; animation: ac-blink 1.1s steps(1) infinite; }
+@keyframes ac-blink { 50% { opacity: 0; } }
+
+// ── one row of controls ─────────────────────────────────────────────────────────
+.ac-controls { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 16px; }
+
+// both groups are joined segments pressed into the deck; the chosen segment stands up out of it
+.ac-keys, .ac-switch {
+  display: flex; padding: 3px; border-radius: 14px; background: rgba(38, 30, 22, .07); box-shadow: inset 0 2px 4px rgba(18, 37, 29, .18);
+  label {
+    position: relative; padding: 7px 14px; border-radius: 11px; cursor: pointer; user-select: none;
+    font-weight: 700; font-size: 15px; line-height: 1.2; color: var(--ink2); text-align: center;
+    transition: background-color .2s, color .2s, box-shadow .2s;
+    &:hover { color: var(--peat); }
+    &:has(input:checked) { color: var(--peat); box-shadow: var(--moulded); outline: 2px solid rgba(38, 30, 22, .5); outline-offset: -2px; }
+    &:has(input:focus-visible) { outline: 3px solid var(--seaglass); outline-offset: 1px; }
+  }
+}
+.ac-keys {
+  label { min-width: 62px; &:has(input:checked) { background: $gloss, var(--tangerine); } }
+  .is-off { cursor: not-allowed; opacity: .4; &:hover { color: var(--ink2); } }
+}
+.ac-switch label:has(input:checked) { background: $gloss, var(--lichen); }
+.ac-switch[hidden] { display: none; }
+
+// ── the list ────────────────────────────────────────────────────────────────────
+.ac-list { position: relative; z-index: 0; margin: 0; padding: 0; list-style: none; border-top: 1.5px solid var(--seam); }
+.ac-row {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 12px;
+  min-height: 50px; padding: 6px 2px 6px 4px; border-bottom: 1.5px solid var(--seam);
+  animation: ac-in .35s cubic-bezier(.22, 1, .36, 1) backwards;
+  // progress: a lime wash that fills the row from the left while it converts
+  &::before { content: ''; position: absolute; inset: 0; z-index: -1; transform: scaleX(var(--p)); transform-origin: 0 50%; background: rgba(212, 242, 60, .22); transition: transform .2s linear, opacity .4s; }
+  &.is-done::before, &.is-error::before { opacity: 0; }
+}
+@keyframes ac-in { from { opacity: 0; transform: translateY(6px); } }
+.ac-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; font-size: 16px; }
+.ac-size { @include lcd; font-size: 13px; color: var(--ink2); white-space: nowrap;
+  em { font-family: 'Bricolage Grotesque', system-ui, sans-serif; font-style: normal; letter-spacing: 0; text-transform: none; font-size: 14px; color: #8F3007; white-space: normal; }
+  .is-error & { max-width: 28ch; text-align: right; }
+}
+.ac-save {
+  padding: 5px 14px; border: 2px solid rgba(38, 30, 22, .55); border-radius: var(--bud); font-weight: 700; font-size: 14px; color: var(--peat);
+  background: $gloss, var(--lichen); box-shadow: var(--moulded); transition: transform .3s var(--boing), box-shadow .15s;
+  &:hover { transform: translateY(-2px); } &:active { transform: translateY(1px); box-shadow: var(--pressed); }
+}
+.ac-x { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink2); opacity: .6; transition: background .2s, opacity .2s;
+  &:hover { opacity: 1; background: rgba(38, 30, 22, .08); }
+}
+
+.ac-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 14px; margin-top: -4px; }
+.ac-hint { flex: 1 1 260px; margin: 0; font-size: 14px; line-height: 1.4; color: #8F3007; }
+.ac-clear { padding: 6px 4px; border: 0; background: none; font-weight: 600; font-size: 15px; color: var(--ink2); text-decoration: underline rgba(38, 30, 22, .3) 1px; text-underline-offset: 4px;
+  &:hover { color: var(--peat); }
+}
+.ac-btn {
+  padding: 8px 18px; border: 2px solid rgba(38, 30, 22, .55); border-radius: var(--bud); font-weight: 700; font-size: 15px; color: var(--peat);
+  background: $gloss, var(--tangerine); box-shadow: var(--moulded); transition: transform .3s var(--boing), box-shadow .15s;
+  &:hover { transform: translateY(-2px); } &:active { transform: translateY(1px); box-shadow: var(--pressed); }
+  &:disabled { opacity: .6; cursor: progress; }
+}
+
+@media (max-width: 560px) {
+  .ac-screen { min-height: 132px; }
+  .ac-meter { left: 8%; right: 8%; bottom: 14px; height: 32px; gap: 3px; }
+  .is-busy .ac-screen-main { transform: translateY(-18px); }
+  .ac-keys { width: 100%; label { flex: 1; min-width: 0; padding-inline: 4px; } }
+  .ac-switch { width: 100%; label { flex: 1; } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-cursor, .ac-row, .ac-screen-main { animation: none !important; }
+  .ac-meter i { animation: none; clip-path: inset(40% 0 0 0); }
+}

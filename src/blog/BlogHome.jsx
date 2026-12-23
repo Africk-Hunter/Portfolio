@@ -44,7 +44,7 @@ export default function BlogHome({ posts, basePath = '/blog' }) {
 
   return (
     <SubPage path="/blog/" tone="bh" kicker="Blog" folio={sorted.length ? `${sorted.length} ${sorted.length === 1 ? 'note' : 'notes'}` : 'Issue 00'}
-      title="Notes from the workbench" stand="Write-ups on building websites and making records, from Reno, NV."
+      title="Hunter's Thoughts & Feelings"
       art={<Pad latest={sorted[0]} count={sorted.length} />}>
 
       {sorted.length ? (

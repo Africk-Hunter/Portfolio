@@ -37,7 +37,7 @@ export default function SubPage({ path, kicker, folio, title, stand, art, action
           <div className="tz-sub-copy">
             <p className="tz-strip"><span><Link to="/">Hunter Africk</Link> &middot; {kicker}</span><span>{folio}</span></p>
             <h1>{title}</h1>
-            <p className="tz-stand">{stand}</p>
+            {stand && <p className="tz-stand">{stand}</p>}
             {actions}
           </div>
           {art && <div className="tz-sub-art">{art}</div>}

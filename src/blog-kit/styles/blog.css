@@ -706,6 +706,7 @@
 }
 
 .blogFaqItem {
+  overflow: clip;
   background: var(--paper, var(--blog-paper, #fff));
   color: var(--blog-ink, #111);
 }
@@ -729,10 +730,11 @@
   top: 50%;
   width: 16px;
   border-top: 3px solid var(--blog-line, var(--blog-line, #111));
+  transform: translateY(-50%);
   transition: transform 0.25s;
 }
 .blogFaqItem summary::after {
-  transform: rotate(90deg);
+  transform: translateY(-50%) rotate(90deg);
 }
 .blogFaqItem summary:hover {
   background: rgba(0, 0, 0, 0.04);
@@ -741,7 +743,7 @@
   background: var(--blog-leaf, #41bc28);
 }
 .blogFaqItem[open] summary::after {
-  transform: rotate(0deg);
+  transform: translateY(-50%) rotate(0deg);
 }
 .blogFaqItem .blogFaqBody {
   padding: 16px 20px 20px;
