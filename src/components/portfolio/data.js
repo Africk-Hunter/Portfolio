@@ -12,10 +12,10 @@ import llTile from '../../images/opt/luckylife.webp';
 import llShot from '../../images/opt/luckylife-desktop.webp'; // 720px WebP of public/luckylifetherapy.com_(Desktop).png
 import stockTile from '../../images/opt/stockz-tile.webp';
 import portraitImg from '../../images/opt/portrait.webp';
-import partyImg from '../../images/opt/candid.webp'; // resized WebP of hunter-candid.jpg (see src/images/opt)
+import coverImg from '../../images/opt/cover-bar.webp'; // 800px square crop of hunter-bar.jpg, blue bar light shifted green (Oklab, skin hues untouched)
 
 export const portrait = portraitImg; // landscape, smiling in the car
-export const candid = partyImg; // square, green alien balloon
+export const candid = coverImg; // square, at the bar holding up a cocktail
 
 export const disciplines = [
   { id: 'build', name: 'Build', verb: 'builds', noun: 'websites' },

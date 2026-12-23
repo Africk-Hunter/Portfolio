@@ -364,7 +364,7 @@ export default function Zine() {
         <p className="tz-strip"><span>Developer &middot; Musician &middot; Writer &middot; Illustrator</span><span>{bio.where}</span><span>Open to commissions</span></p>
         <h1 className="tz-mast" aria-label="Hunter Africk, Reno web developer and designer">{[...'HUNTER'].map((c, i) => <span key={i} aria-hidden="true">{c}</span>)}</h1>
         <figure className="tz-cover-photo">
-          <img src={candid} width="640" height="640" alt="Hunter, looking up at the camera, holding a glowing green alien balloon" fetchpriority="high" decoding="async" />
+          <img src={candid} width="640" height="640" alt="Hunter smiling at a dimly lit bar, holding up a cocktail" fetchpriority="high" decoding="async" />
           {[1, 2, 3, 4, 5].map((n) => <i key={n} className={`tz-fly tz-fly-${n}`} aria-hidden="true" />)}
         </figure>
         <ul className="tz-lines">
