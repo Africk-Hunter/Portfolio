@@ -347,7 +347,7 @@ export default function Zine() {
           </>
         ) : (
           <>
-            <button type="button" className="tz-nav-mark" aria-label={tablet ? 'Hunter Africk' : undefined} onClick={() => go('qa')}>{tablet ? 'HA' : 'HUNTER AFRICK'}</button>
+            <button type="button" className="tz-nav-mark" aria-label={tablet ? 'Hunter Africk, back to the cover' : undefined} onClick={toTop}>{tablet ? 'HA' : 'HUNTER AFRICK'}</button>
             <div>
               {<button type="button" className={`tz-nav-home${atSites ? ' is-on' : ''}`} tabIndex={atSites ? 0 : -1} aria-hidden={!atSites} onClick={toTop}>Home</button>}
               {[['field', 'Websites'], ['cover', 'Album'], ['intra', 'Intraconnected'], ['qa', 'Interview']].map(([id, l]) => (
